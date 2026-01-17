@@ -1,0 +1,304 @@
+---
+title: "Sleep Analaysis"
+author: "Kelompok 4(Kayla,Naura,Ririn,Chara)"
+date: "2024-06-04"
+output:
+  rmdformats::readthedown:
+    self_contained: true
+    thumbnails: true
+    lightbox: true
+    gallery: false
+    highlight: tango
+---
+
+
+```{r message=FALSE, warning=FALSE}
+library(dplyr)
+library(tidyverse)
+library(readr)
+
+
+library(ggplot2)
+```
+
+# Background
+
+Sleep is critical for overall health, influencing everything from mental well-being to physical performance. The Sleep Health and Lifestyle Dataset is a valuable resource for studying the relationships between sleep patterns, health measurements, and lifestyle decisions. This dataset contained factors such as sleep duration, quality, physical activity, eating habits, and health markers such as BMI and mental health. 
+
+## Objectives of Sleep Analysis:
+
+Correlation Studies: Investigate how lifestyle factors like nutrition, exercise, and substance usage affect sleep quality and duration. 
+
+Health Improvement: Develop insights that help people improve their sleep patterns and general health. 
+
+Using this dataset, researchers can acquire a greater knowledge of the complex interactions between sleep and numerous health and lifestylefactors, resulting in better health outcomes and recommendations. 
+
+# Column Description
+
+* `Person ID`: Unique identifier for each individual.
+* `Gender`: Male or Female.
+* `Age`: Age in years.
+* `Occupation`: Professional role of the individual.
+* `Sleep Duration (hours)`**: Number of hours slept per day.
+* `Quality of Sleep (scale: 1-10)`**: Subjective rating of sleep quality.
+* `Physical Activity Level (minutes/day)`: Daily physical activity in minutes.
+* `Stress Level (scale: 1-10)`: Subjective rating of stress level.
+* `BMI Category`: Underweight, Normal, Overweight.
+* `Blood Pressure (systolic/diastolic)`: Blood pressure measurement.
+* `Heart Rate (bpm)`: Resting heart rate in beats per minute.
+* `Daily Steps`: Number of steps taken per day.
+* `Sleep Disorder`: Type of sleep disorder, if any (None, Insomnia, Sleep Apnea).
+
+
+# Load Dataset
+kita melihat dataset ya terlebih dahulu
+```{r}
+#import dataset dengan read.csv
+df <- read.csv("Sleep_health_and_lifestyle_dataset.csv")
+head(df)
+```
+# Exploratory Data Analysis (EDA)
+
+```{r}
+colSums(is.na(df))
+```
+Dalam dataset ini tidak terdapat missing value, ini membuat menganalisa data lebih mudah dan tidak ada kendala 
+
+
+```{r}
+glimpse(df)
+```
+
+Terdapat tipe data yang tidak sesuai yang dengan tipe ya,Kita mengubah tipe data seperti Gender, Sleep.Disorder, Occupation, BMI.Category menjadi factor lalu kita memecahkan kolom "Blood.Pressure" menjadi 2 tipe Blood.Pressure yaitu : "Systolic pressure" dan "Diastolic pressure". Dimana Systolic pressure merupakan blood pressure yang besar sementara Diastolic pressure merupakan blood pressure yang rendah. Serta mengubah kolom tersebut menjadi tipe data integer.    
+
+
+```{r}
+# ubah dari chr menjadi factor 
+df$Gender <- as.factor(df$Gender)
+
+# ubah dari chr menjadi factor
+df$Occupation <- as.factor(df$Occupation)
+
+# ubah dari chr menjadi factor 
+df$Sleep.Disorder <- as.factor(df$Sleep.Disorder)
+
+# ubah dari chr menjadi factor
+df$BMI.Category <- as.factor(df$BMI.Category)
+
+```
+
+
+```{r}
+gender_counts <- table(df$Gender)
+print(gender_counts)
+```
+
+
+```{r}
+occupation_counts <- table(df$Occupation)
+print(occupation_counts)
+```
+
+```{r}
+sleep_disorder_counts <- table(df$Sleep.Disorder)
+print(sleep_disorder_counts)
+```
+
+```{r}
+BMI_Category_counts <- table(df$BMI.Category)
+
+print(BMI_Category_counts)
+```
+
+```{r}
+df <- df%>% 
+        separate(Blood.Pressure, into = c("Systolic", "Diastolic"), sep = "/")
+
+df$Systolic <- as.numeric(df$Systolic)
+df$Diastolic <- as.numeric(df$Diastolic)
+```
+
+
+```{r}
+sleepduration_counts <- table(df$Sleep.Duration)
+print(sleepduration_counts)
+```
+Setelah melihat tabel untuk setiap kolom dan menemukan proporsi nilai yang berbeda, kami menemukan bahwa kolom Sleep.Duration memiliki nilai desimal, seperti 6.1 atau 7.8. Kita ingin membulatkan angka-angka ini ke bilangan bulat terdekat untuk menyerderhanakannya. Nilai akan dibulatkan ke atas jika desimalnya lebih dari 05, dan ke bawah jika desimalnya kurang dari 0.5. Hal ini akan membuat data lebih mudah untuk dianalisis dan diinterpretasikan. 
+
+```{r}
+# buat custom function dimana diatas 0.5 akan dibulat ke atas lalu jika dibawah 0.5 dibulat kan ke nilai bawah 
+custom_round <- function(x){
+  if (x %% 1 == 0){
+    return(x)
+  }else if(x %% 1 >= 0.5){
+    return(ceiling(x))
+  }else{
+    return(floor(x))
+  }
+}
+```
+
+
+```{r}
+df$Sleep.Duration <-sapply(df$Sleep.Duration, custom_round)
+```
+
+
+```{r}
+head(df,n = 10)
+```
+
+# Visualisasi
+
+```{r}
+# Histogram Durasi Tidur dengan skala log10
+ggplot(df, aes(x = Sleep.Duration)) +
+  geom_histogram(binwidth = 1, fill = "skyblue", color = "black", alpha = 0.7) +
+  scale_y_log10() +
+  scale_x_continuous(breaks = seq(floor(min(df$Sleep.Duration)), ceiling(max(df$Sleep.Duration)), by = 1)) +
+  labs(title = "Distribusi Durasi Tidur (Log10 Scale)",
+       x = "Durasi Tidur (jam)", y = "Frekuensi (Log10 Scale)") +
+  theme_minimal()
+
+
+```
+
+
+Dilihat bahwa distribusi frekuensi tidur cenderung mengikuti pola normal, dengan puncak di sekitar tengah interval tidur.
+Tetapi ekor panjang di sisi kanan grafik menunjukkan bahwa beberapa individu tidur lebih lama dari rata-rata. Ini dapat menunjukkan perilaku tidur yang tidak biasa atau kondisi kesehatan tertentu.
+
+Pada sumbu y, penggunaan skala logaritmik (Log10) memperjelas perbedaan frekuensi antara nilai-nilai rendah dan tinggi, yang membantu menunjukkan distribusi tidur yang luas.
+
+Kesimpulan:Memberikan gambaran tentang pola umum durasi tidur dalam populasi yang diwakili oleh data, dengan fokus pada distribusi frekuensi yang dapat bermanfaat untuk pemahaman tentang kebiasaan tidur dan kesehatan tidur secara keseluruhan.
+
+
+
+```{r}
+# Plotting Sleep Duration by Gender
+ggplot(df, aes(x = Gender, y = Sleep.Duration, fill = Gender)) +
+  geom_boxplot() +
+  labs(title = "Distribusi Durasi Tidur Berdasarkan Gender",
+       x = "Gender", y = "Durasi Tidur (jam)") +
+  theme_minimal()
+
+```
+
+
+Median Waktu Tidur:
+
+Dalam boxplot, garis dalam kotak menunjukkan median durasi tidur untuk masing-masing gender. Median ini memberikan gambaran tentang durasi tidur tengah yang dimiliki laki-laki dan perempuan dalam dataset.
+
+
+Interquartile Range(IQR)
+
+Pada plot, kotak menunjukkan IQR, yaitu rentang waktu tidur antara kuartil pertama (Q1) dan ketiga (Q3). Rentang ini mencakup setengah dari data tengah. Jika kotak lebih kecil, ini menunjukkan bahwa durasi tidur di kelompok gender tersebut lebih konsisten.
+
+Outlier:
+Jika ada titik di luar whiskers (garis yang menjulur dari kotak), itu adalah outlier; ini dapat menunjukkan pola tidur yang ekstrim.
+
+Perbandingan Antar Gender:
+
+Untuk mengetahui apakah laki-laki dan perempuan memiliki perbedaan signifikan dalam pola tidur, kita dapat membandingkan median dan IQR masing-masing gender. Misalnya, jika median tidur perempuan lebih panjang dibandingkan laki-laki, itu menunjukkan bahwa perempuan cenderung tidur lebih lama. Sebaliknya, jika IQR perempuan lebih lebar, itu menunjukkan bahwa perempuan cenderung memiliki variasi dalam durasi tidur mereka.
+
+
+```{r}
+# Plotting Quality of Sleep by Physical Activity Level
+ggplot(df, aes(x = Physical.Activity.Level, y = Quality.of.Sleep)) +
+  geom_point(aes(color = Stress.Level), alpha = 0.7) +
+  scale_color_gradient(low = "blue", high = "red") +
+  labs(title = "Kualitas Tidur Berdasarkan Level Aktivitas Fisik",
+       x = "Level Aktivitas Fisik (menit/hari)", y = "Kualitas Tidur (1-10)",
+       color = "Level Stres") +
+  theme_minimal()
+
+```
+
+
+Pertama, telah ditunjukkan bahwa individu dengan tingkat aktivitas fisik yang lebih tinggi memiliki kemungkinan yang lebih besar untuk memiliki kualitas tidur yang lebih baik. Ini mungkin merupakan alasan yang baik untuk mendorong orang untuk melakukan lebih banyak aktivitas fisik sebagai bagian dari memperbaiki kualitas tidur mereka.
+
+Kedua, gradien warna pada plot menunjukkan bahwa tingkat stres dapat memengaruhi hubungan antara aktivitas fisik dan kualitas tidur; misalnya, orang dengan tingkat stres yang rendah mungkin memiliki kualitas tidur yang baik bahkan jika mereka tidak melakukan banyak aktivitas fisik, sementara orang dengan tingkat stres yang tinggi dapat mempengaruhi kualitas tidur bahkan jika mereka melakukan banyak aktivitas fisik.
+
+Kesimpulan: Hasil ini memberikan pemahaman yang lebih mendalam tentang bagaimana faktor-faktor tersebut berinteraksi dalam analisis tidur. Ini bisa menjadi landasan untuk membangun strategi kesehatan yang lebih luas yang memasukkan aktivitas fisik dan manajemen stres sebagai bagan integral dari perbaikan kualitas tidur. 
+
+
+```{r}
+# Plotting Correlation between Blood Pressure and Sleep Duration
+ggplot(df, aes(x = Systolic, y = Sleep.Duration, color = Gender)) +
+  geom_point(alpha = 0.7) +
+  geom_smooth(method = "lm", se = FALSE) +
+  labs(title = "Korelasi antara Tekanan Darah dan Durasi Tidur",
+       x = "Tekanan Darah Sistolik (mmHg)", y = "Durasi Tidur (jam)") +
+  theme_minimal()
+
+```
+
+
+Tidak Ada Korelasi yang Jelas Antara Tekanan Darah Sistolik dan Waktu Tidur: Pada sampel ini, tidak ada korelasi yang signifikan antara tekanan darah sistolik dan waktu tidur. Garis regresi linear yang dihasilkan menunjukkan bahwa tidak ada pola yang jelas antara kedua variabel tersebut.
+
+Perbedaan Pola Gender: Laki-laki dan perempuan memiliki pola yang berbeda, yang ditunjukkan oleh distribusi titik-titik dan garis regresi linear yang berbeda. Hal ini menunjukkan bahwa tekanan darah sistolik dan durasi tidur dapat berbeda tergantung pada jenis kelamin.
+
+Durasi Tidur yang Lebih Lama pada Orang dengan Tekanan Darah yang Tinggi: Meskipun tidak ada hubungan yang jelas, pasien dengan tekanan darah sistolik yang tinggi menunjukkan waktu tidur yang lebih lama. 
+
+Kesimpulan: Hasil ini menunjukkan bahwa dalam analisis lebih lanjut, faktor lain yang mungkin memengaruhi hubungan antara tekanan darah sistolik dan durasi tidur harus dipertimbangkan. Faktor-faktor seperti gaya hidup, kondisi kesehatan, atau genetik adalah beberapa dari faktor-faktor ini.
+
+
+
+```{r}
+# Plotting BMI Category by Sleep Disorder
+ggplot(df, aes(x = BMI.Category, fill = Sleep.Disorder)) +
+  geom_bar(position = "fill") +
+  labs(title = "Distribusi Kategori BMI Berdasarkan Gangguan Tidur",
+       x = "Kategori BMI", y = "Proporsi",
+       fill = "Gangguan Tidur") +
+  theme_minimal()
+
+```
+
+
+
+Pertama, plot ini menunjukkan distribusi proporsi gangguan tidur dalam setiap kategori BMI. Kemudian, kita dapat melihat proporsi gangguan tidur secara relatif dengan menggunakan bar stacking.
+
+Kedua, dapat melihat bahwa apakah ada pola yang menunjukan bahwa orang dengan kategori BMI tertentu memiliki kecenderungan untuk mengalami gangguan tidur. Bahwa yang berat badan normal cenderung tidak mempunyai gangguan tidur dibandingkan yang mempunyai berat badan yang obese atau overweight yang cenderung mempunyai gangguan tidur seperti "Sleep Apnea" dan "Insomnia"  
+
+
+
+```{r}
+# Plotting Stress Level vs Heart Rate
+ggplot(df, aes(x = Stress.Level, y = Heart.Rate, color = Sleep.Disorder)) +
+  geom_point(alpha = 0.7) +
+  geom_smooth(method = "lm", se = FALSE) +
+  labs(title = "Hubungan antara Level Stres dan Denyut Jantung",
+       x = "Level Stres (1-10)", y = "Denyut Jantung (bpm)",
+       color = "Gangguan Tidur") +
+  theme_minimal()
+
+```
+
+
+Hubungan antara Level Stres dan Denyut Jantung: Semakin tinggi tingkat stres seseorang (dinilai dari 1 hingga 10), semakin tinggi denyut jantungnya. Ini menunjukkan bahwa aktivitas jantung dipengaruhi oleh stres.
+
+Pengaruh Gangguan Tidur: Pengaruh gangguan tidur ditunjukkan oleh warna pada titik plot. Terlihat bahwa hubungan antara denyut jantung dan tingkat stres berbeda tergantung pada apakah seseorang mengalami gangguan tidur atau tidak. Dengan stress level rendah dan BPM rendah dibawah 65 mengalami insomia berbeda dengan bpm 65 hingga 68 cenderung tidak ada gangguan tidur atau normal lalu jika BPM tinggi seperti 70 keatas cenderung ke arah gangguan tidur Sleep Apnea. 
+
+
+
+
+```{r}
+ggplot(df, aes(x = Age, y = Sleep.Duration, color = Daily.Steps)) +
+  geom_point(alpha = 0.7) +
+  scale_color_gradient(low = "yellow", high = "green") +
+  labs(title = "Analisis Pola Tidur Berdasarkan Usia dan Langkah Harian",
+       x = "Usia", y = "Durasi Tidur (jam)",
+       color = "Langkah Harian") +
+  theme_minimal()
+
+
+```
+
+
+Pengaruh Usia terhadap Durasi Tidur: Variasi dalam durasi tidur yang dipengaruhi oleh usia dapat dilihat, misalnya, apakah ada tren penurunan durasi tidur seiring bertambahnya usia, atau mungkin ada puncak tertentu pada usia tertentu yang menunjukkan perubahan dalam kebutuhan akan tidur.
+
+Pengaruh Langkah Harian terhadap Durasi Tidur: Jumlah langkah yang diambil setiap hari ditunjukkan oleh warna pada plot titik. Gradien dari kuning ke hijau menunjukkan bahwa jumlah langkah yang diambil setiap hari meningkat. Ini memungkinkan kita untuk menentukan apakah ada korelasi antara durasi tidur dan aktivitas fisik (diukur melalui jumlah langkah yang diambil setiap hari).
+
+Kesimpulan: Dengan Langkah harian yang besar cenderung durasi tidur yang besar serta pengaruh besar adalah usia semakin usia bertambah maka durasi tidur tinggi berbeda dengan usia 30 dibawah dimana durasi tidak sampai 8 jam.
+
+

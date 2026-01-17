@@ -1,0 +1,7 @@
+"0","ggplot(df, aes(x = Age, y = Sleep.Duration, color = Daily.Steps)) +"
+"0","  geom_point(alpha = 0.7) +"
+"0","  scale_color_gradient(low = ""yellow"", high = ""green"") +"
+"0","  labs(title = ""Analisis Pola Tidur Berdasarkan Usia dan Langkah Harian"","
+"0","       x = ""Usia"", y = ""Durasi Tidur (jam)"","
+"0","       color = ""Langkah Harian"") +"
+"0","  theme_minimal()"

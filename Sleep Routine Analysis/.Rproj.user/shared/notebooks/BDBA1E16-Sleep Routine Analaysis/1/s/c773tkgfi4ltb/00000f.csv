@@ -1,0 +1,8 @@
+"0","# Plotting Correlation between Blood Pressure and Sleep Duration"
+"0","ggplot(df, aes(x = Systolic, y = Sleep.Duration, color = Gender)) +"
+"0","  geom_point(alpha = 0.7) +"
+"0","  geom_smooth(method = ""lm"", se = FALSE) +"
+"0","  labs(title = ""Korelasi antara Tekanan Darah dan Durasi Tidur"","
+"0","       x = ""Tekanan Darah Sistolik (mmHg)"", y = ""Durasi Tidur (jam)"") +"
+"0","  theme_minimal()"
+"0",""

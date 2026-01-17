@@ -1,0 +1,5 @@
+"0","df <- df%>% "
+"0","        separate(Blood.Pressure, into = c(""Systolic"", ""Diastolic""), sep = ""/"")"
+"0",""
+"0","df$Systolic <- as.numeric(df$Systolic)"
+"0","df$Diastolic <- as.numeric(df$Diastolic)"

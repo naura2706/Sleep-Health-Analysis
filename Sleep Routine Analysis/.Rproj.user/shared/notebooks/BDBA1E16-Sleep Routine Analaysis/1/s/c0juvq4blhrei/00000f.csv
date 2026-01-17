@@ -1,0 +1,8 @@
+"0","# Plotting BMI Category by Sleep Disorder"
+"0","ggplot(df, aes(x = BMI.Category, fill = Sleep.Disorder)) +"
+"0","  geom_bar(position = ""fill"") +"
+"0","  labs(title = ""Distribusi Kategori BMI Berdasarkan Gangguan Tidur"","
+"0","       x = ""Kategori BMI"", y = ""Proporsi"","
+"0","       fill = ""Gangguan Tidur"") +"
+"0","  theme_minimal()"
+"0",""

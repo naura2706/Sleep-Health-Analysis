@@ -1,0 +1,8 @@
+"0","# Histogram Durasi Tidur dengan skala log10"
+"0","ggplot(df, aes(x = Sleep.Duration)) +"
+"0","  geom_histogram(binwidth = 1, fill = ""skyblue"", color = ""black"", alpha = 0.7) +"
+"0","  scale_y_log10() +"
+"0","  scale_x_continuous(breaks = seq(floor(min(df$Sleep.Duration)), ceiling(max(df$Sleep.Duration)), by = 1)) +"
+"0","  labs(title = ""Distribusi Durasi Tidur (Log10 Scale)"","
+"0","       x = ""Durasi Tidur (jam)"", y = ""Frekuensi (Log10 Scale)"") +"
+"0","  theme_minimal()"
